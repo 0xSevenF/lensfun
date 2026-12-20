@@ -180,6 +180,11 @@ ADD_SUBDIRECTORY(apps)
 INSTALL(FILES ${CMAKE_BINARY_DIR}/lensfun.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/lensfun)
 
 # install db files
+IF(WIN32)
+  # Preserve the system lookup paths in config.h, but keep the private
+  # build's database under its installation prefix instead of ProgramData.
+  SET(CMAKE_INSTALL_DATAROOTDIR "share")
+ENDIF()
 FILE(GLOB DATABASE_FILES data/db/*.xml)
 
 INSTALL(FILES ${DATABASE_FILES} DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/lensfun/version_${LENSFUN_DB_VERSION})

@@ -1,3 +1,41 @@
+# Lensfun 0.3.99 for LamaLabPro
+
+On 2026-12-20, 0xSevenF modified [Lensfun revision f6becae](https://github.com/lensfun/lensfun/commit/f6becae1fff2016dd4efeaef9373b4d43b995a4c).
+The modified library is distributed under [LGPL version 3](COPYING.LESSER),
+which incorporates [GPL version 3](COPYING). The unchanged lens database
+retains its [CC BY-SA 3.0 license](data/COPYING.CC_BY-SA_3.0).
+
+* Pointer lists keep the terminating null inside the vector and exclude it
+  from C++ iteration.
+* Removing calibrations releases the calibration sets and clears the legacy
+  calibration pointers.
+* On Windows, installation places the lens database under the selected
+  installation prefix. Runtime search paths are unchanged.
+
+## Build the shared library
+
+Use a C++17 compiler, CMake 3.15 or later, Ninja, pkg-config and the GLib 2
+development files. On Windows, run these commands in an MSYS2 UCRT64 shell
+with the matching UCRT64 packages. On macOS, add `-DCMAKE_MACOSX_RPATH=ON`
+and `-DCMAKE_INSTALL_NAME_DIR=@rpath` to the first command and match the
+target architecture and deployment version.
+
+Run these commands from the source directory in a POSIX shell.
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$PWD/install" -DCMAKE_INSTALL_LIBDIR=lib \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_STATIC=OFF \
+  -DBUILD_TESTS=OFF -DBUILD_LENSTOOL=OFF -DBUILD_DOC=OFF \
+  -DINSTALL_PYTHON_MODULE=OFF -DINSTALL_HELPER_SCRIPTS=OFF
+cmake --build build
+cmake --install build
+```
+
+The shared library is in `install/bin` on Windows and `install/lib` on Linux
+and macOS. The generated header is in `install/include/lensfun`.
+
+---
 
 [![CMake-Linux](https://github.com/lensfun/lensfun/actions/workflows/cmake-linux.yml/badge.svg)](https://github.com/lensfun/lensfun/actions/workflows/cmake-linux.yml)
 [![CMake-macOS](https://github.com/lensfun/lensfun/actions/workflows/cmake-macos.yml/badge.svg)](https://github.com/lensfun/lensfun/actions/workflows/cmake-macos.yml)

@@ -1232,9 +1232,7 @@ const lfCamera **lfDatabase::FindCamerasExt (const char *maker, const char *mode
 
 const lfCamera *const *lfDatabase::GetCameras ()
 {
-    size_t size = Cameras.size();
-    Cameras.reserve(size + 1);
-    Cameras.data()[size] = NULL;
+    _lf_terminate_vec(Cameras);
     return Cameras.data();
 }
 
@@ -1490,9 +1488,7 @@ const lfLens **lfDatabase::FindLenses (const lfCamera *camera,
 
 const lfLens *const *lfDatabase::GetLenses ()
 {
-    size_t size = Lenses.size();
-    Lenses.reserve(size + 1);
-    Lenses.data()[size] = NULL;
+    _lf_terminate_vec(Lenses);
     return Lenses.data();
 }
 
@@ -1520,9 +1516,7 @@ const char *lfDatabase::MountName (const char *mount) const
 
 const lfMount * const *lfDatabase::GetMounts ()
 {
-    size_t size = Mounts.size();
-    Mounts.reserve(size + 1);
-    Mounts.data()[size] = NULL;
+    _lf_terminate_vec(Mounts);
     return Mounts.data();
 }
 

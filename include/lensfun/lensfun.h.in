@@ -40,6 +40,38 @@
 #include <vector>
 #include <set>
 
+namespace lf_detail
+{
+// The C API needs a final null pointer. Keep it alive inside the vector,
+// but leave it out of C++ iteration, copying and calibration counts.
+template <class T>
+class PointerList
+{
+    std::vector<T *> slots_;
+
+public:
+    void ensureTerminator()
+    {
+        if (slots_.empty())
+            slots_.push_back(nullptr);
+    }
+
+    void push_back(T *item)
+    {
+        ensureTerminator();
+        slots_.insert(slots_.end() - 1, item);
+    }
+    void emplace_back(T *item) { push_back(item); }
+    void clear() { slots_.clear(); }
+    bool empty() const { return slots_.size() <= 1; }
+    auto begin() const { return slots_.begin(); }
+    auto end() const { return slots_.empty() ? slots_.end() : slots_.end() - 1; }
+    T *back() const { return *(end() - 1); }
+    T *operator[](size_t i) const { return slots_[i]; }
+    T *const *data() const { return slots_.empty() ? nullptr : slots_.data(); }
+};
+}
+
 extern "C" {
 /** Helper macro to make C/C++ work similarly */
 #  define C_TYPEDEF(t,c)
@@ -284,7 +316,7 @@ struct LF_EXPORT lfMount
     bool Check ();
 
 private:
-    std::vector<char*> MountCompat;
+    lf_detail::PointerList<char> MountCompat;
 #endif
 };
 
@@ -917,15 +949,15 @@ struct lfLensCalibrationSet
   private:
 
     /** Lens distortion calibration data */
-    std::vector<lfLensCalibDistortion*> CalibDistortion;
+    lf_detail::PointerList<lfLensCalibDistortion> CalibDistortion;
     /** Lens TCA calibration data */
-    std::vector<lfLensCalibTCA*> CalibTCA;
+    lf_detail::PointerList<lfLensCalibTCA> CalibTCA;
     /** Lens vignetting calibration data */
-    std::vector<lfLensCalibVignetting*> CalibVignetting;
+    lf_detail::PointerList<lfLensCalibVignetting> CalibVignetting;
     /** Crop data */
-    std::vector<lfLensCalibCrop*> CalibCrop;
+    lf_detail::PointerList<lfLensCalibCrop> CalibCrop;
     /** Field of view calibration data */
-    std::vector<lfLensCalibFov*> CalibFov;
+    lf_detail::PointerList<lfLensCalibFov> CalibFov;
 
     friend struct lfDatabase;
     friend struct lfLens;
@@ -1373,8 +1405,8 @@ struct LF_EXPORT lfLens
     private:
         void UpdateLegacyCalibPointers();
 
-        std::vector<lfLensCalibrationSet*> Calibrations;
-        std::vector<char*> MountNames;
+        lf_detail::PointerList<lfLensCalibrationSet> Calibrations;
+        lf_detail::PointerList<char> MountNames;
 
         lfLensCalibrationSet* GetClosestCalibrationSet(const float crop) const;
         lfLensCalibrationSet* GetCalibrationSetForAttributes(const lfLensCalibAttributes lcattr);
@@ -1827,9 +1859,9 @@ private:
 
     lfError Load (const char *errcontext, const char *data, size_t data_size);
 
-    std::vector<lfMount*>  Mounts;
-    std::vector<lfCamera*> Cameras;
-    std::vector<lfLens*>   Lenses;
+    lf_detail::PointerList<lfMount>  Mounts;
+    lf_detail::PointerList<lfCamera> Cameras;
+    lf_detail::PointerList<lfLens>   Lenses;
 #endif
 };
 

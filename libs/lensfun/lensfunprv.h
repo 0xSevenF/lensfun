@@ -266,11 +266,10 @@ public:
 };
 
 template <class T>
-void _lf_terminate_vec(std::vector<T> &v)
+void _lf_terminate_vec(lf_detail::PointerList<T> &v)
 {
-    int size = v.size();
-    v.reserve(size+1);
-    v.data()[size] = NULL;
+    // Legacy callers also request a null-terminated view of an empty list.
+    v.ensureTerminator();
 }
 
 // `dvector`, `matrix`, and `svg` are declared here to be able to test `svd` in

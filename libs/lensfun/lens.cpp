@@ -745,7 +745,10 @@ void lfLens::AddCalibFov (const lfLensCalibFov *plcf)
 
 void lfLens::RemoveCalibrations()
 {
+    for (auto *calibset : Calibrations)
+        delete calibset;
     Calibrations.clear();
+    UpdateLegacyCalibPointers();
 }
 
 static int __insert_spline (const void **spline, float *spline_dist, float dist, const void *val)
@@ -1341,6 +1344,14 @@ void lfLens::UpdateLegacyCalibPointers()
 
         _lf_terminate_vec(Calibrations[0]->CalibFov);
         CalibFov = (lfLensCalibFov**) Calibrations[0]->CalibFov.data();
+    }
+    else
+    {
+        CalibDistortion = nullptr;
+        CalibTCA = nullptr;
+        CalibVignetting = nullptr;
+        CalibCrop = nullptr;
+        CalibFov = nullptr;
     }
 }
 
